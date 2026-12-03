@@ -1,0 +1,31 @@
+{
+  "machine": "macOS-27.2-arm64-arm-64bit",
+  "chip": "Apple M2 Pro",
+  "physical_cores": "10",
+  "performance_cores": "6",
+  "efficiency_cores": "4",
+  "ram_gb": 16.0,
+  "python": "3.12.16",
+  "devices": {
+    "rf": "cpu",
+    "xgboost": "cpu",
+    "lightgbm": "cpu",
+    "catboost": "cpu",
+    "hgb": "cpu",
+    "tabtransformer": "cpu",
+    "gru": "cpu",
+    "lstm": "cpu",
+    "bilstm": "cpu",
+    "tabpfn": "mps",
+    "tabpfn_sub10k": "mps",
+    "gbdt": "cpu"
+  },
+  "sklearn": "1.9.1",
+  "pandas": "3.1.1",
+  "numpy": "2.5.4",
+  "xgboost": "3.4.1",
+  "lightgbm": "4.7.0",
+  "catboost": "1.2.10",
+  "torch": "2.15.0",
+  "tabpfn": "10.1.0"
+}
