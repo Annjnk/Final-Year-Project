@@ -5,42 +5,6 @@ Copied/adapted from:
     File:       src/cbe_cf/models/train.py, function train_rnn_sequence
     Commit:     7bd85230dcb099e94885cdbc2373780778c6bd39 (7bd8523)
 
-Kept exactly as in train_rnn_sequence:
-    - Recurrent layer: nn.GRU or nn.LSTM, hidden 64, 1 layer, batch_first, dropout 0 (their 0.1 only
-      applies with more than one layer). BiLSTM is the LSTM with bidirectional=True.
-    - Head: the last time step's output, out[:, -1, :], concatenated with the static features,
-      then nn.LayerNorm and nn.Linear(..., 1).
-    - Standardisation: per feature, mean and population std, std <= 1e-8 replaced by 1. The sequence
-      statistics are fitted on the training rows flattened over time steps, the static ones per column.
-      Their _standardize_fit helper is copied unchanged.
-    - Training: AdamW (lr 1e-3, weight_decay 1e-4), BCEWithLogitsLoss with no class weighting, training
-      batches of 128 shuffled, validation batches of 256, 30 epochs with no early stopping. The epoch with
-      the lowest validation loss (mean of the per-batch losses, as theirs) is restored at the end.
-    - Probabilities: 1 / (1 + exp(-logit)) on the logits, computed in NumPy as theirs.
-
-Changes versus train_rnn_sequence:
-    1. Packaged as a class with fit(seq, static, y) and predict_proba(seq, static). Their function reads
-       Parquet files, scores the test split itself and writes reports, calibration JSON and a checkpoint.
-       This class does no file input or output; the LEAP harness scores the predictions.
-    2. Inputs come from the caller. Their sequence is 3 segments derived from cumulative *_w7, *_w14 and
-       *_w28 snapshot columns, and their static inputs are the other numeric columns. In section D the
-       sequence is one step for all pre-course activity plus one step per week up to the cut-off day,
-       with total clicks, active days and unique resources per step, and the static inputs are LEAP's
-       11 features.
-    3. Validation split: 15% of the training rows, stratified on y with random_state=42, made inside fit.
-       Theirs uses a separate set of course presentations listed in a splits file. The test rows are
-       never passed to fit, so they play no part in training, scaling or choosing the best epoch.
-    4. Standardisation statistics are fitted on the remaining 85% training rows, which excludes the
-       validation rows exactly as theirs excludes its validation presentations.
-    5. Seeds: random.seed, np.random.seed and torch.manual_seed with the seed given to the class, which is
-       the LEAP split seed of each run (0 to 4) rather than their default 1337. Their set_global_seed also
-       sets PYTHONHASHSEED, which has no effect once Python is running, so it is left out.
-    6. Device is chosen by the caller ("cpu" or "mps"). Theirs uses CUDA when available, otherwise CPU.
-    7. Only "gru", "lstm" and "bilstm" are offered. Their plain "rnn" option is left out.
-    8. predict_proba returns two columns, P(y = 0) and P(y = 1), like scikit-learn. Theirs keeps one.
-    9. The per-epoch training and validation losses are kept in history_ and the restored epoch in
-       best_epoch_; theirs only prints them when verbose.
-
 The SC2R repository is released under the MIT licence, reproduced here as it requires:
 
     MIT License

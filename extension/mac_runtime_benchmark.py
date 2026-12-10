@@ -5,22 +5,6 @@ Uses the same features, split, models and settings as reproduction.ipynb and the
 fit() for the training time and around predict_proba() for the test time, after a small warm-up fit
 that loads each model's code first.
 
-It only writes new files and changes nothing else:
-    extension_results/mac_runtime_per_window.csv   one row per run, saved straight away
-    extension_results/mac_hardware.json            this Mac's chip, cores, memory and package versions
-Runs already in the CSV are skipped, so starting the script again resumes where it stopped.
-
-Devices are the ones the Mac runs used before:
-    RF, XGBoost, LightGBM, CatBoost, HistGradientBoosting  CPU (no Mac GPU support in these packages)
-    TabTransformer, GRU, LSTM, BiLSTM                      CPU (as in reproduction.ipynb; the GPU (MPS) test
-                                                           was not at least 25% faster for BiLSTM)
-    TabPFN                                                 Mac GPU (MPS), only if asked for with --models
-
-Usage, in the VS Code terminal, from the FYI folder, with the fyp environment:
-    conda activate fyp
-    nohup caffeinate -is python extension/mac_runtime_benchmark.py > extension_results/mac_runtime_run.log 2>&1 &
-caffeinate keeps the Mac awake until the script ends. Follow progress with:
-    tail -f extension_results/mac_runtime_run.log
 """
 import argparse
 import gc
