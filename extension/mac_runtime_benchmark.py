@@ -1,4 +1,4 @@
-"""Mac runtime benchmark: training and test time, measured separately, for every model on the LEAP authors' split.
+"""Mac runtime benchmark: training and test time, measured separately, for every model on the split of Le et al. (2026).
 
 Uses the same features, split, models and settings as reproduction.ipynb and the Colab notebook
 (colab_runtime_benchmark.ipynb), and times each run the same way as Colab: time.perf_counter() around
@@ -50,7 +50,7 @@ for path in [REPO, PROJECT / "extension"]:
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 if str(LDT_REPO) not in sys.path:
-    sys.path.append(str(LDT_REPO))  # at the end, so the authors' LEAP modules win any name clash
+    sys.path.append(str(LDT_REPO))  # at the end, so the LEAP modules of Le et al. (2026) win any name clash
 
 from config import DEFAULT_RANDOM_STATE, DEFAULT_SEEDS, DEFAULT_TEST_SIZE  # noqa: E402
 from metrics import compute_metrics  # noqa: E402
@@ -90,7 +90,7 @@ def get_xy(t):
 
 
 def get_split(t, seed):
-    """The authors' split: the same call as train_eval.run_benchmark, on the same row order."""
+    """The split of Le et al. (2026): the same call as train_eval.run_benchmark, on the same row order."""
     X_df, y = get_xy(t)
     return train_test_split(X_df, y, test_size=DEFAULT_TEST_SIZE, random_state=seed, stratify=y)
 
@@ -170,7 +170,7 @@ def boosting(name, y_train):
 
 def make_model(name, t, seed, y_train):
     if name == "rf":
-        return Plain(_build_models(["rf"], y_train)["rf"])  # the authors' RF, unchanged
+        return Plain(_build_models(["rf"], y_train)["rf"])  # the RF of Le et al. (2026), unchanged
     if name == "gbdt":
         return Plain(_build_models(["gbdt"], y_train)["gbdt"])
     if name in {"xgboost", "lightgbm", "catboost", "hgb"}:
@@ -272,7 +272,7 @@ def record_hardware():
 
 
 def sanity_check():
-    """The authors' GBDT through this harness must equal the reproduced row, so the split and features are right."""
+    """The GBDT of Le et al. (2026) through this harness must equal the reproduced row, so the split and features are right."""
     X_train, X_test, y_train, y_test = get_split(7, 0)
     gbdt = _build_models(["gbdt"], y_train)["gbdt"].fit(X_train, y_train)
     mine = compute_metrics(y_test.reset_index(drop=True), pd.Series(gbdt.predict_proba(X_test)[:, 1]))
@@ -280,7 +280,7 @@ def sanity_check():
     row = reference[(reference["model"] == "gbdt") & (reference["t_days"] == 7) & (reference["seed"] == 0)].iloc[0]
     worst = max(abs(mine[m] - float(row[m])) for m in METRIC_COLS)
     assert worst <= 1e-9, f"Sanity check failed (largest difference {worst:.3g}): the split or features differ."
-    log.info("Sanity check passed: the authors' GBDT matches the reproduction (largest difference %.3g)", worst)
+    log.info("Sanity check passed: the GBDT of Le et al. (2026) matches the reproduction (largest difference %.3g)", worst)
 
 
 def main():

@@ -1,7 +1,7 @@
-"""Background runner: TabPFN on the LEAP authors' split, for every cut-off day and seed.
+"""Background runner: TabPFN on the split of Le et al. (2026), for every cut-off day and seed.
 
 Reuses the cached features in extension_cache/, built by the notebook harness, and the same
-train_test_split call as the authors' train_eval.run_benchmark. Each finished run is appended to
+train_test_split call as train_eval.run_benchmark in the code of Le et al. (2026). Each finished run is appended to
 extension_results/tabpfn_per_window.csv straight away, and runs already in that file are skipped,
 so starting the script again resumes where it stopped.
 
@@ -54,13 +54,13 @@ def load_xy(t):
 
 
 def get_split(t, seed):
-    """The authors' split: the same call as train_eval.run_benchmark, on the same row order."""
+    """The split of Le et al. (2026): the same call as train_eval.run_benchmark, on the same row order."""
     X_df, y = load_xy(t)
     return train_test_split(X_df, y, test_size=DEFAULT_TEST_SIZE, random_state=seed, stratify=y)
 
 
 def sanity_check():
-    """GBDT at day 7, seed 0 must reproduce the authors' row exactly, as in the notebook."""
+    """GBDT at day 7, seed 0 must reproduce the row of Le et al. (2026) exactly, as in the notebook."""
     X_train, X_test, y_train, y_test = get_split(7, 0)
     model = _build_models(["gbdt"], y_train)["gbdt"].fit(X_train, y_train)
     proba = pd.Series(model.predict_proba(X_test)[:, 1], index=y_test.index)
@@ -83,7 +83,7 @@ def make_model(name, device):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="TabPFN on the LEAP authors' split, run in the background.")
+    parser = argparse.ArgumentParser(description="TabPFN on the split of Le et al. (2026), run in the background.")
     parser.add_argument("--model", choices=sorted(CONTEXT_ROWS), required=True)
     args = parser.parse_args(argv)
     logging.basicConfig(
